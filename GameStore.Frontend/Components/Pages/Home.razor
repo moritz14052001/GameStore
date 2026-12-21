@@ -1,0 +1,65 @@
+﻿@page "/"
+@inject GamesClient Client
+@attribute [StreamRendering]
+
+<PageTitle>Game Store</PageTitle>
+
+<section class="hero">
+  <div>
+    <h1>Game Store</h1>
+    <p>Premium games, curated for you</p>
+  </div>
+  <a class="btn btn-primary" href="/editgame">+ New Game</a>
+</section>
+
+@if (games is null)
+{
+  <p><em>Loading...</em></p>
+}
+else
+{
+  <div class="game-grid">
+    @foreach (var game in games)
+    {
+      <article class="game-card">
+        <a href="/game/@game.Id" class="card-link">
+          <div class="game-img">
+            <img src="@ImageHelper.Url(game.Name)" alt="@game.Name"
+            onerror="this.style.display='none'" />
+            <span class="badge-genre">@game.Genre</span>
+          </div>
+        </a>
+        <div class="game-body">
+          <a href="/game/@game.Id" class="card-link"><h5>@game.Name</h5></a>
+          <div class="game-price">@game.Price.ToString("C")</div>
+        </div>
+        <div class="game-actions">
+          <a class="btn btn-outline-light btn-sm" href="@GameUrl(game.Id)">Edit</a>
+          <form method="post" @formname="@($"delete-{game.Id}")"
+                @onsubmit="@(() => DeleteAsync(game.Id))" data-enhance>
+            <AntiforgeryToken />
+            <button class="btn btn-danger btn-sm"
+                    onclick="return confirm('Delete this game?')">Delete</button>
+          </form>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+@code {
+  private GameSummary[]? games;
+
+  protected override async Task OnInitializedAsync()
+  {
+    games = await Client.GetGamesAsync();
+  }
+
+  private static string GameUrl(int id) => $"/editgame/{id}";
+
+  private async Task DeleteAsync(int id)
+  {
+    await Client.DeleteGameAsync(id);
+    games = await Client.GetGamesAsync();
+  }
+}

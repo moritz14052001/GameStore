@@ -1,0 +1,22 @@
+Build-Dateien
+
+**/bin/
+**/obj/
+
+Visual Studio
+
+.vs/
+*.user
+*.suo
+
+SQLite-Datenbanken
+
+*.db
+*.db-shm
+*.db-wal
+
+Betriebssystem
+
+.DS_Store
+.localized
+Thumbs.db

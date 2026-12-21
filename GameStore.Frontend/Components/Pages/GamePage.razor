@@ -1,0 +1,55 @@
+@page "/game/{id:int}"
+@inject GamesClient GamesClient
+@inject GenresClient GenresClient
+
+<PageTitle>@game?.Name</PageTitle>
+
+<a href="/" class="back-link">← Back to store</a>
+
+@if (game is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="detail">
+        <div class="detail-img">
+            <img src="@ImageHelper.Url(game.Name)" alt="@game.Name"
+            onerror="this.style.display='none'" />
+        </div>
+        <div class="detail-info">
+            <span class="badge-genre-static">@genreName</span>
+            <h1>@game.Name</h1>
+            <div class="detail-price">@game.Price.ToString("C")</div>
+            <p class="detail-desc">
+            @(string.IsNullOrWhiteSpace(game.Description) ? "No description yet." : game.Description)
+            </p>
+            <dl>
+                <dt>Release date</dt>
+                <dd>@game.ReleaseDate.ToString("dd.MM.yyyy")</dd>
+                <dt>Genre</dt>
+                <dd>@genreName</dd>
+                <dt>Game ID</dt>
+                <dd>@game.Id</dd>
+            </dl>
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary" href="/editgame/@game.Id">Edit</a>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private GameDetails? game;
+    private string genreName = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        game = await GamesClient.GetGameAsync(Id);
+        var genres = await GenresClient.GetGenresAsync();
+        genreName = genres.FirstOrDefault(g => g.Id.ToString() == game.GenreId)?.Name ?? "";
+    }
+}

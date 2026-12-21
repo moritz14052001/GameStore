@@ -1,0 +1,17 @@
+@host = http://localhost:5259
+
+GET {{host}}/games
+
+
+GET {{host}}/games/1
+
+
+POST {{host}}/games
+Content-Type: application/json
+
+{
+  "name": "Hades",
+  "genre": "Roguelike",
+  "price": 24.99,
+  "releaseDate": "2020-09-17"
+}
